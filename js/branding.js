@@ -19,6 +19,7 @@
     subtitle: '',
     powered: 'gridline',
     showDone: true,
+    showAskButton: false,
     doneMessage: 'If you’re done, show this screen to your teacher. Press “Continue Session” to return to the calculator.'
   };
   const DEFAULT_LOGO = 'assets/logo.svg';
@@ -90,6 +91,7 @@
     b.doneMessage = String(b.doneMessage == null ? '' : b.doneMessage).slice(0, 500);
     b.showLogo = b.showLogo !== false;
     b.showDone = b.showDone !== false;
+    b.showAskButton = b.showAskButton === true;
     return b;
   }
 
@@ -125,6 +127,7 @@
     $('.powered-name').textContent = brand.powered;
     $('.powered').classList.toggle('hidden', !brand.powered);
     $('#btn-done').classList.toggle('hidden', !brand.showDone);
+    $('#btn-ask-big').classList.toggle('hidden', !brand.showAskButton);
     document.title = [brand.name, brand.title].filter(Boolean).join(' ') || 'Graphing Calculator';
     const icon = document.querySelector('link[rel="icon"]');
     if (icon) icon.href = brand.logo || DEFAULT_LOGO;
@@ -191,6 +194,13 @@
     ta.maxLength = 500; ta.rows = 4; ta.value = brand.doneMessage;
     ta.addEventListener('input', () => { brand.doneMessage = ta.value; save(); });
     return ta;
+  }
+  function showAskButtonInput() {
+    const lbl = document.createElement('span'); lbl.className = 'check';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = brand.showAskButton;
+    cb.addEventListener('change', () => { brand.showAskButton = cb.checked; apply(); save(); });
+    lbl.append(cb, ' Show a big Ask Claude button at the bottom right of the graph');
+    return lbl;
   }
   function showDoneInput() {
     const lbl = document.createElement('span'); lbl.className = 'check';
@@ -482,6 +492,7 @@
       field('Second header text', textInput('subtitle', 'Optional'), 'Shown after another divider. Leave blank to hide it.'),
       field('Powered by', textInput('powered', 'Name under "powered by"'), 'Leave blank to hide the "powered by" line.'),
       field('Done button', showDoneInput()),
+      field('Ask Claude button', showAskButtonInput(), 'Sends the selected row to Claude, the same as Shift+Enter.'),
       field('Done popup message', doneInput(), 'Shown when someone clicks Done at the top right. Leave a blank line to start a new paragraph.'),
       refsField()
     );
