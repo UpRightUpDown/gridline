@@ -444,7 +444,6 @@ body.keypad-open .kp-toggle { visibility: hidden; }
 .bp-refs li button { padding: 3px 8px; flex: none; }
 .bp-btns { display: flex; gap: 6px; flex: none; }
 .bp-refs .bp-inline { align-self: stretch; gap: 8px; }
-.bp-refs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* ------------------------------------------------------------ done popup */
 /* long top bar text shrinks and truncates, so Done always stays on screen */

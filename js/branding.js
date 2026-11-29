@@ -284,6 +284,10 @@
 
   // Presets: save the whole appearance under a name, then apply it again later. The list
   // lives in the shared store (window.GPresets, js/presets.js), so every device sees it.
+  // The list is loaded once a page session, then kept here and updated on save and delete:
+  // the store's own list can take up to a minute to show a change.
+  let presetCache = null;
+  let applySeq = 0; // only the latest Apply counts
   function presetsField() {
     const box = document.createElement('div');
     box.className = 'bp-refs';
@@ -303,10 +307,10 @@
     status.className = 'bp-hint';
     status.setAttribute('role', 'status');
     const say = text => { status.textContent = text; };
-    let items = [];
-    let loaded = false;
-    const syncSave = () => { saveBtn.disabled = !loaded || !name.value.trim(); };
+    let saving = false;
+    const syncSave = () => { saveBtn.disabled = saving || !presetCache || !name.value.trim(); };
     const render = () => {
+      const items = presetCache || [];
       list.replaceChildren(...items.map(p => {
         const li = document.createElement('li');
         const label = document.createElement('span');
@@ -319,12 +323,14 @@
         use.addEventListener('click', async () => {
           use.disabled = true;
           say('Applying ' + p.name + '…');
+          const seq = ++applySeq, mine = panel;
           try {
             const data = await window.GPresets.get(p.id);
+            if (seq !== applySeq || panel !== mine) return; // a newer Apply, or the panel was closed
             uploadGen.logo++; uploadGen.center++;
             brand = sanitize(Object.assign({}, DEFAULTS, data && typeof data === 'object' ? data : {}));
             apply(); save(); close(); open(); // reopen so every field shows the preset
-          } catch (e) { use.disabled = false; say(e.message); }
+          } catch (e) { if (panel === mine) { use.disabled = false; say(e.message); } }
         });
         const del = document.createElement('button');
         del.textContent = 'Delete';
@@ -332,7 +338,7 @@
         del.addEventListener('click', async () => {
           if (!confirm('Delete the preset "' + p.name + '"? This can’t be undone.')) return;
           del.disabled = true;
-          try { await window.GPresets.remove(p.id); items = items.filter(i => i.id !== p.id); render(); say(''); }
+          try { await window.GPresets.remove(p.id); presetCache = presetCache.filter(i => i.id !== p.id); render(); say(''); }
           catch (e) { del.disabled = false; say(e.message); }
         });
         btns.append(use, del);
@@ -340,25 +346,31 @@
         return li;
       }));
       list.classList.toggle('hidden', !items.length);
-      empty.classList.toggle('hidden', !loaded || !!items.length);
+      empty.classList.toggle('hidden', !presetCache || !!items.length);
     };
     const doSave = async () => {
       const n = name.value.trim();
       if (!n || saveBtn.disabled) return;
-      saveBtn.disabled = true;
+      saving = true; syncSave();
       say('Saving ' + n + '…');
-      try { items.push(await window.GPresets.save(n, Object.assign({}, brand))); name.value = ''; render(); say('Saved ' + n + '.'); }
-      catch (e) { say(e.message); }
-      syncSave();
+      try {
+        presetCache.push(await window.GPresets.save(n, Object.assign({}, brand)));
+        if (name.value.trim() === n) name.value = ''; // keep anything typed since
+        render(); say('Saved ' + n + '.');
+      } catch (e) { say(e.message); }
+      saving = false; syncSave();
     };
     name.addEventListener('input', syncSave);
     name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
     saveBtn.addEventListener('click', doSave);
-    say('Loading…');
     syncSave();
-    window.GPresets.list()
-      .then(l => { items = l; loaded = true; render(); say(''); syncSave(); })
-      .catch(e => say(e.message + ' Then close and reopen this panel to load the presets.'));
+    if (presetCache) render();
+    else {
+      say('Loading…');
+      window.GPresets.list()
+        .then(l => { presetCache = presetCache || l; render(); say(''); syncSave(); })
+        .catch(e => say(e.message + ' Then close and reopen this panel to load the presets.'));
+    }
     box.append(list, empty, row, status);
     // a div, not field()'s <label>, so a click on the text doesn't press Apply
     const f = field('Presets', box, 'Saves the colours, logos and text below under a name. Shared by every device.');
