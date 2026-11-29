@@ -486,8 +486,8 @@ body.keypad-open .kp-toggle { visibility: hidden; }
 /* big Ask Claude button, turned on in graph settings */
 .ask-big {
   position: absolute; right: 20px; bottom: 20px; z-index: 4; /* under the graph controls on a short graph */
-  border: 0; border-radius: 8px; padding: 18px 32px; background: var(--blue); color: #fff;
-  font: 700 20px Arial, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
+  border: 0; border-radius: 7px; padding: 14px 26px; background: var(--blue); color: #fff;
+  font: 700 17px Arial, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
 }
 .ask-big:hover { background: #2a66c6; }
 .ask-big:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
