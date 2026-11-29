@@ -282,6 +282,117 @@
     return div;
   }
 
+  // Presets: save the whole appearance under a name, then apply it again later. The list
+  // lives in the shared store (window.GPresets, js/presets.js), so every device sees it.
+  // The list is kept here and updated on save and delete, because the store's own list can
+  // take up to a minute to show a change. It is loaded again when the panel opens, unless
+  // this page changed it in the last minute.
+  const PRESET_LAG = 60 * 1000;
+  let presetCache = null;
+  let presetChanged = 0;      // when this page last saved or deleted a preset
+  let renderPresets = null;   // redraws the list in the open panel
+  let applySeq = 0;           // only the latest Apply counts
+  const changePresets = list => { presetCache = list; presetChanged = Date.now(); if (renderPresets) renderPresets(); };
+  function presetsField() {
+    const box = document.createElement('div');
+    box.className = 'bp-refs';
+    const list = document.createElement('ul');
+    const empty = document.createElement('span');
+    empty.className = 'bp-hint hidden';
+    empty.textContent = 'No presets yet. Name the current look below and save it.';
+    const row = document.createElement('div');
+    row.className = 'bp-inline';
+    const name = document.createElement('input');
+    name.type = 'text'; name.maxLength = 80; name.placeholder = 'Preset name';
+    name.setAttribute('aria-label', 'Preset name');
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = 'Save as preset';
+    row.append(name, saveBtn);
+    const status = document.createElement('span');
+    status.className = 'bp-hint';
+    status.setAttribute('role', 'status');
+    const say = text => { status.textContent = text; };
+    let saving = false;
+    const syncSave = () => { saveBtn.disabled = saving || !presetCache || !name.value.trim(); };
+    const render = () => {
+      const items = presetCache || [];
+      list.replaceChildren(...items.map(p => {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = p.name;
+        const btns = document.createElement('span');
+        btns.className = 'bp-btns';
+        const use = document.createElement('button');
+        use.textContent = 'Apply';
+        use.setAttribute('aria-label', 'Apply ' + p.name);
+        use.addEventListener('click', async () => {
+          use.disabled = true;
+          say('Applying ' + p.name + '…');
+          const seq = ++applySeq, mine = panel;
+          try {
+            const data = await window.GPresets.get(p.id);
+            if (seq !== applySeq || panel !== mine) return; // a newer Apply, or the panel was closed
+            uploadGen.logo++; uploadGen.center++;
+            brand = sanitize(Object.assign({}, DEFAULTS, data && typeof data === 'object' ? data : {}));
+            apply(); save(); close(); open(); // reopen so every field shows the preset
+          } catch (e) { if (seq === applySeq && panel === mine) say(e.message); }
+          finally { use.disabled = false; }
+        });
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.setAttribute('aria-label', 'Delete ' + p.name);
+        del.addEventListener('click', async () => {
+          if (!confirm('Delete the preset "' + p.name + '"? This can’t be undone.')) return;
+          del.disabled = true;
+          try { await window.GPresets.remove(p.id); changePresets(presetCache.filter(i => i.id !== p.id)); say(''); }
+          catch (e) { del.disabled = false; say(e.message); }
+        });
+        btns.append(use, del);
+        li.append(label, btns);
+        return li;
+      }));
+      list.classList.toggle('hidden', !items.length);
+      empty.classList.toggle('hidden', !presetCache || !!items.length);
+    };
+    const doSave = async () => {
+      const n = name.value.trim();
+      if (!n || saveBtn.disabled) return;
+      saving = true; syncSave();
+      say('Saving ' + n + '…');
+      try {
+        const saved = await window.GPresets.save(n, Object.assign({}, brand));
+        changePresets(presetCache.concat(saved));
+        if (name.value.trim() === n) name.value = ''; // keep anything typed since
+        say('Saved ' + n + '.');
+      } catch (e) { say(e.message); }
+      saving = false; syncSave();
+    };
+    name.addEventListener('input', syncSave);
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+    saveBtn.addEventListener('click', doSave);
+    renderPresets = render;
+    syncSave();
+    if (presetCache) render();
+    if (!presetCache || Date.now() - presetChanged > PRESET_LAG) {
+      if (!presetCache) say('Loading…');
+      const asked = Date.now();
+      window.GPresets.list()
+        .then(l => {
+          if (presetChanged >= asked - PRESET_LAG && presetCache) return; // a change here since; keep ours
+          presetCache = l;
+          if (renderPresets === render) { render(); say(''); syncSave(); }
+        })
+        .catch(e => { if (!presetCache && renderPresets === render) say(e.message + ' Then close and reopen this panel to load the presets.'); });
+    }
+    box.append(list, empty, row, status);
+    // a div, not field()'s <label>, so a click on the text doesn't press Apply
+    const f = field('Presets', box, 'Saves the colours, logos and text below under a name. Shared by every device.');
+    const div = document.createElement('div');
+    div.className = f.className;
+    div.append(...f.childNodes);
+    return div;
+  }
+
   function open() {
     if (panel) { close(); return; }
     panel = document.createElement('div');
@@ -350,6 +461,7 @@
     const barColor = colorInput('barColor');
     barColor.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { syncPrev(); syncCenter(); }));
     body.append(
+      presetsField(),
       field('Top bar colour', barColor),
       field('Top bar text colour', colorInput('textColor')),
       field('Logo', logoBox),
@@ -377,7 +489,7 @@
       else if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) e.stopPropagation();
     });
     document.body.appendChild(panel);
-    panel.querySelector('.bp-body input[type="text"]').focus();
+    panel.querySelector('.bp-body .bp-field:nth-child(2) input[type="text"]').focus();
   }
   function close() {
     if (!panel) return;

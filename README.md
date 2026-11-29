@@ -17,6 +17,8 @@ It handles:
 
 Ctrl+Shift+` opens the Appearance panel, which sets the top bar's colours, logo, name and text. These settings are shared by every device: the page keeps them in a small Cloudflare Worker (`worker/`, deployed as `gridline-settings`), and changes reach other devices the next time they load the page or come back to the tab. Deploy the worker with `npx wrangler deploy` from `worker/`.
 
+The top of the Appearance panel holds **presets**. Type a name and press Save as preset to keep the current colours, logos and text, then press Apply on a preset to switch back to it, or Delete to remove it. Presets are shared by every device too, and each one is stored under its own key by the `gridline-settings` worker. A new or deleted preset can take up to a minute to show on other devices.
+
 ## Asking Claude
 
 Type a question into any row and press Shift+Enter. The row disappears to show the question was sent, and a moment later Claude's answer appears in its place, step by step: expressions you can see and graph, with short notes between them. There is no waiting indicator. If the request fails, the question comes back so you can try again.

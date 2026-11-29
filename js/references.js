@@ -68,7 +68,7 @@
     });
   }
 
-  const api = { URL, kindOf, list, add, remove, readFile };
+  const api = { URL, kindOf, list, add, remove, readFile, call };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GRefs = api;
 })(typeof window !== 'undefined' ? window : globalThis);

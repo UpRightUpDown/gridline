@@ -91,3 +91,40 @@ test('a store that fails leaves the saved files alone and says so', async () => 
   kv.list = list;
   assert.deepStrictEqual(await names(worker, env), ['keep.txt']);
 });
+
+const presets = 'https://example.test/presets';
+const savePreset = (worker, env, body) => worker.fetch(new Request(presets, { method: 'POST', body: JSON.stringify(body) }), env);
+const presetNames = async (worker, env) => (await (await worker.fetch(new Request(presets), env)).json()).map(p => p.name);
+
+test('worker saves, lists, returns and deletes appearance presets', async () => {
+  const worker = await load();
+  const env = { SETTINGS: fakeKV() };
+  assert.deepStrictEqual(await presetNames(worker, env), []);
+  let res = await savePreset(worker, env, { name: ' Red ', settings: { barColor: '#ff0000', logo: 'data:image/png;base64,AAA' } });
+  assert.strictEqual(res.status, 201);
+  const red = await res.json();
+  assert.deepStrictEqual(red, { id: red.id, name: 'Red' });
+  res = await savePreset(worker, env, { name: 'Blue', settings: { barColor: '#0000ff' } });
+  assert.strictEqual(res.status, 201);
+  const listed = await (await worker.fetch(new Request(presets), env)).json();
+  assert.deepStrictEqual(listed.map(p => p.name), ['Red', 'Blue'], 'listed in the order saved');
+  assert.strictEqual(listed[0].settings, undefined, 'the list leaves out the settings');
+  res = await worker.fetch(new Request(presets + '/' + red.id), env);
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(await res.json(), { barColor: '#ff0000', logo: 'data:image/png;base64,AAA' });
+  res = await worker.fetch(new Request(presets + '/' + red.id, { method: 'DELETE' }), env);
+  assert.strictEqual(res.status, 204);
+  assert.deepStrictEqual(await presetNames(worker, env), ['Blue']);
+  assert.strictEqual((await worker.fetch(new Request(presets + '/' + red.id), env)).status, 404);
+});
+
+test('worker rejects presets without a name or settings, or too large', async () => {
+  const worker = await load();
+  const env = { SETTINGS: fakeKV() };
+  assert.strictEqual((await savePreset(worker, env, { name: '  ', settings: {} })).status, 400);
+  assert.strictEqual((await savePreset(worker, env, { name: 'A', settings: [1] })).status, 400);
+  assert.strictEqual((await savePreset(worker, env, { name: 'A' })).status, 400);
+  const big = await worker.fetch(new Request(presets, { method: 'POST', body: 'x'.repeat(4 * 1024 * 1024 + 1) }), env);
+  assert.strictEqual(big.status, 413);
+  assert.deepStrictEqual(await presetNames(worker, env), []);
+});
