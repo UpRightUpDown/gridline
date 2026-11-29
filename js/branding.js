@@ -18,6 +18,7 @@
     title: 'Graphing Calculator',
     subtitle: '',
     powered: 'gridline',
+    showDone: true,
     doneMessage: 'If you’re done, show this screen to your teacher. Press “Continue Session” to return to the calculator.'
   };
   const DEFAULT_LOGO = 'assets/logo.svg';
@@ -88,6 +89,7 @@
     for (const k of ['name', 'title', 'subtitle', 'powered', 'centerText']) b[k] = String(b[k] == null ? '' : b[k]).slice(0, 80);
     b.doneMessage = String(b.doneMessage == null ? '' : b.doneMessage).slice(0, 500);
     b.showLogo = b.showLogo !== false;
+    b.showDone = b.showDone !== false;
     return b;
   }
 
@@ -122,6 +124,7 @@
     document.querySelectorAll('.topbar-sep').forEach(s => { s.style.background = brand.textColor; s.style.opacity = '0.45'; });
     $('.powered-name').textContent = brand.powered;
     $('.powered').classList.toggle('hidden', !brand.powered);
+    $('#btn-done').classList.toggle('hidden', !brand.showDone);
     document.title = [brand.name, brand.title].filter(Boolean).join(' ') || 'Graphing Calculator';
     const icon = document.querySelector('link[rel="icon"]');
     if (icon) icon.href = brand.logo || DEFAULT_LOGO;
@@ -188,6 +191,13 @@
     ta.maxLength = 500; ta.rows = 4; ta.value = brand.doneMessage;
     ta.addEventListener('input', () => { brand.doneMessage = ta.value; save(); });
     return ta;
+  }
+  function showDoneInput() {
+    const lbl = document.createElement('span'); lbl.className = 'check';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = brand.showDone;
+    cb.addEventListener('change', () => { brand.showDone = cb.checked; apply(); save(); });
+    lbl.append(cb, ' Show the Done button at the top right');
+    return lbl;
   }
   function colorInput(key) {
     const wrap = document.createElement('span');
@@ -471,6 +481,7 @@
       field('Header text', textInput('title', 'e.g. Graphing Calculator')),
       field('Second header text', textInput('subtitle', 'Optional'), 'Shown after another divider. Leave blank to hide it.'),
       field('Powered by', textInput('powered', 'Name under "powered by"'), 'Leave blank to hide the "powered by" line.'),
+      field('Done button', showDoneInput()),
       field('Done popup message', doneInput(), 'Shown when someone clicks Done at the top right. Leave a blank line to start a new paragraph.'),
       refsField()
     );
