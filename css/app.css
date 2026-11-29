@@ -277,7 +277,7 @@ body.collapsed .expand-btn {
 .gc-btn .i-wrench { width: 16px; height: 16px; }
 .graph-controls > .gc-btn { width: 37px; height: 37px; border: 1px solid var(--btn-border); border-radius: 5px; box-shadow: var(--btn-shadow); }
 .gc-btn:hover { background: #e4e4e4; }
-.settings-pop { right: 54px; top: 6px; width: 292px; padding: 10px 10px 10px; font: 300 16px Arial, sans-serif; color: #000; border-color: rgba(0, 0, 0, 0.2); }
+.settings-pop { right: 54px; top: 6px; width: 292px; max-height: calc(100% - 12px); overflow-y: auto; box-sizing: border-box; padding: 10px 10px 10px; font: 300 16px Arial, sans-serif; color: #000; border-color: rgba(0, 0, 0, 0.2); }
 .sp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
 .sp-row .check { flex: 1; }
 .settings-pop .check { font-size: 16px; color: #000; gap: 5px; }
@@ -485,7 +485,7 @@ body.keypad-open .kp-toggle { visibility: hidden; }
 
 /* big Ask Claude button, turned on in graph settings */
 .ask-big {
-  position: absolute; right: 20px; bottom: 20px; z-index: 5;
+  position: absolute; right: 20px; bottom: 20px; z-index: 4; /* under the graph controls on a short graph */
   border: 0; border-radius: 8px; padding: 18px 32px; background: var(--blue); color: #fff;
   font: 700 20px Arial, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
 }

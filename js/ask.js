@@ -53,9 +53,11 @@
   }
 
   // The row the big Ask Claude button sends: the selected row if it has a question in it,
-  // otherwise the last expression or note that does. Null when there is nothing to ask.
+  // otherwise the last expression or note that does. Null when there is nothing to ask, or
+  // while a question is still waiting for its answer, so a second click sends nothing.
   function pickRow(items, selectedId) {
-    const text = i => !i.pending && (i.type === 'note' ? i.text : i.type === 'expression' ? i.latex : '') || '';
+    if (items.some(i => i.pending)) return null;
+    const text = i => (i.type === 'note' ? i.text : i.type === 'expression' ? i.latex : '') || '';
     const filled = items.filter(i => text(i).trim());
     return filled.find(i => i.id === selectedId) || filled[filled.length - 1] || null;
   }
