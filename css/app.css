@@ -482,3 +482,12 @@ body.keypad-open .kp-toggle { visibility: hidden; }
   .dd-lead { font-size: 18px; }
   .dd-minutes { font-size: 44px; }
 }
+
+/* big Ask Claude button, turned on in graph settings */
+.ask-big {
+  position: absolute; right: 20px; bottom: 20px; z-index: 5;
+  border: 0; border-radius: 8px; padding: 18px 32px; background: var(--blue); color: #fff;
+  font: 700 20px Arial, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
+}
+.ask-big:hover { background: #2a66c6; }
+.ask-big:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
