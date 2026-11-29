@@ -284,10 +284,15 @@
 
   // Presets: save the whole appearance under a name, then apply it again later. The list
   // lives in the shared store (window.GPresets, js/presets.js), so every device sees it.
-  // The list is loaded once a page session, then kept here and updated on save and delete:
-  // the store's own list can take up to a minute to show a change.
+  // The list is kept here and updated on save and delete, because the store's own list can
+  // take up to a minute to show a change. It is loaded again when the panel opens, unless
+  // this page changed it in the last minute.
+  const PRESET_LAG = 60 * 1000;
   let presetCache = null;
-  let applySeq = 0; // only the latest Apply counts
+  let presetChanged = 0;      // when this page last saved or deleted a preset
+  let renderPresets = null;   // redraws the list in the open panel
+  let applySeq = 0;           // only the latest Apply counts
+  const changePresets = list => { presetCache = list; presetChanged = Date.now(); if (renderPresets) renderPresets(); };
   function presetsField() {
     const box = document.createElement('div');
     box.className = 'bp-refs';
@@ -330,7 +335,8 @@
             uploadGen.logo++; uploadGen.center++;
             brand = sanitize(Object.assign({}, DEFAULTS, data && typeof data === 'object' ? data : {}));
             apply(); save(); close(); open(); // reopen so every field shows the preset
-          } catch (e) { if (panel === mine) { use.disabled = false; say(e.message); } }
+          } catch (e) { if (seq === applySeq && panel === mine) say(e.message); }
+          finally { use.disabled = false; }
         });
         const del = document.createElement('button');
         del.textContent = 'Delete';
@@ -338,7 +344,7 @@
         del.addEventListener('click', async () => {
           if (!confirm('Delete the preset "' + p.name + '"? This can’t be undone.')) return;
           del.disabled = true;
-          try { await window.GPresets.remove(p.id); presetCache = presetCache.filter(i => i.id !== p.id); render(); say(''); }
+          try { await window.GPresets.remove(p.id); changePresets(presetCache.filter(i => i.id !== p.id)); say(''); }
           catch (e) { del.disabled = false; say(e.message); }
         });
         btns.append(use, del);
@@ -354,22 +360,29 @@
       saving = true; syncSave();
       say('Saving ' + n + '…');
       try {
-        presetCache.push(await window.GPresets.save(n, Object.assign({}, brand)));
+        const saved = await window.GPresets.save(n, Object.assign({}, brand));
+        changePresets(presetCache.concat(saved));
         if (name.value.trim() === n) name.value = ''; // keep anything typed since
-        render(); say('Saved ' + n + '.');
+        say('Saved ' + n + '.');
       } catch (e) { say(e.message); }
       saving = false; syncSave();
     };
     name.addEventListener('input', syncSave);
     name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
     saveBtn.addEventListener('click', doSave);
+    renderPresets = render;
     syncSave();
     if (presetCache) render();
-    else {
-      say('Loading…');
+    if (!presetCache || Date.now() - presetChanged > PRESET_LAG) {
+      if (!presetCache) say('Loading…');
+      const asked = Date.now();
       window.GPresets.list()
-        .then(l => { presetCache = presetCache || l; render(); say(''); syncSave(); })
-        .catch(e => say(e.message + ' Then close and reopen this panel to load the presets.'));
+        .then(l => {
+          if (presetChanged >= asked - PRESET_LAG && presetCache) return; // a change here since; keep ours
+          presetCache = l;
+          if (renderPresets === render) { render(); say(''); syncSave(); }
+        })
+        .catch(e => { if (!presetCache && renderPresets === render) say(e.message + ' Then close and reopen this panel to load the presets.'); });
     }
     box.append(list, empty, row, status);
     // a div, not field()'s <label>, so a click on the text doesn't press Apply
