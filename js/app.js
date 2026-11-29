@@ -803,6 +803,10 @@
   $('#btn-zoom-in').addEventListener('click', () => graph.zoom(1.5));
   $('#btn-zoom-out').addEventListener('click', () => graph.zoom(1 / 1.5));
   $('#btn-home').addEventListener('click', () => graph.setDefaultView());
+  $('#btn-ask-big').addEventListener('click', () => {
+    const it = window.GAsk.pickRow(state.items, selectedId);
+    if (it) askClaude(it);
+  });
   $('#btn-settings').addEventListener('click', e => togglePopover(e.currentTarget, $('#settings-pop')));
   const pop = $('#settings-pop');
   pop.querySelectorAll('input[type=checkbox][data-s]').forEach(cb => {
@@ -812,6 +816,7 @@
   function applyDisplaySettings() {
     document.body.classList.toggle('reverse-contrast', !!state.settings.reverseContrast);
     document.body.classList.toggle('large-text', state.settings.textSize === 'large');
+    $('#btn-ask-big').classList.toggle('hidden', !state.settings.askButton);
     pop.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('sel', b.dataset.size === (state.settings.textSize || 'normal')));
   }
   pop.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {

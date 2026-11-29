@@ -52,6 +52,16 @@
     }).filter(Boolean);
   }
 
+  // The row the big Ask Claude button sends: the selected row if it has a question in it,
+  // otherwise the last expression or note that does. Null when there is nothing to ask, or
+  // while a question is still waiting for its answer, so a second click sends nothing.
+  function pickRow(items, selectedId) {
+    if (items.some(i => i.pending)) return null;
+    const text = i => (i.type === 'note' ? i.text : i.type === 'expression' ? i.latex : '') || '';
+    const filled = items.filter(i => text(i).trim());
+    return filled.find(i => i.id === selectedId) || filled[filled.length - 1] || null;
+  }
+
   async function ask(question, context, fetchImpl, sketches) {
     const doFetch = fetchImpl || root.fetch.bind(root);
     const body = { question, context };
@@ -70,7 +80,7 @@
     return steps;
   }
 
-  const api = { ASK_URL, MAX_SKETCH_POINTS, ask, cleanSteps, cleanSketches, describeItems };
+  const api = { ASK_URL, MAX_SKETCH_POINTS, ask, cleanSteps, cleanSketches, describeItems, pickRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GAsk = api;
 })(typeof window !== 'undefined' ? window : globalThis);

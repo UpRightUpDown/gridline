@@ -79,3 +79,29 @@ test('describeItems sends every row, with tables written out row by row', () => 
   const many = Array.from({ length: 150 }, (_, i) => ({ type: 'expression', latex: 'a_{' + i + '}=' + i }));
   assert.strictEqual(A.describeItems(many).length, 150);
 });
+
+test('pickRow asks about the selected row, or else the last row with something in it', () => {
+  const items = [
+    { id: 1, type: 'expression', latex: 'y=x' },
+    { id: 2, type: 'note', text: 'what is the slope?' },
+    { id: 3, type: 'table', columns: [] },
+    { id: 4, type: 'expression', latex: '  ' }
+  ];
+  assert.strictEqual(A.pickRow(items, 1).id, 1, 'the selected row');
+  assert.strictEqual(A.pickRow(items, 4).id, 2, 'a blank selected row falls back to the last filled row');
+  assert.strictEqual(A.pickRow(items, null).id, 2, 'tables and blank rows are skipped');
+  assert.strictEqual(A.pickRow([{ id: 9, type: 'expression', latex: '' }], null), null, 'nothing to ask');
+});
+
+test('pickRow sends nothing while a question is still waiting for Claude', () => {
+  // a second click before the answer comes back would otherwise send, and replace, another row
+  const items = [{ id: 1, type: 'expression', latex: 'y=x' }, { id: 2, type: 'note', pending: true }, { id: 3, type: 'expression', latex: '' }];
+  assert.strictEqual(A.pickRow(items, 3), null);
+  assert.strictEqual(A.pickRow(items, 1), null);
+});
+
+test('index.html has the big Ask Claude setting and button', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<input type="checkbox" data-s="askButton">/);
+  assert.match(html, /id="btn-ask-big"/);
+});
