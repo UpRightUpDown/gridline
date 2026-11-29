@@ -816,7 +816,6 @@
   function applyDisplaySettings() {
     document.body.classList.toggle('reverse-contrast', !!state.settings.reverseContrast);
     document.body.classList.toggle('large-text', state.settings.textSize === 'large');
-    $('#btn-ask-big').classList.toggle('hidden', !state.settings.askButton);
     pop.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('sel', b.dataset.size === (state.settings.textSize || 'normal')));
   }
   pop.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {

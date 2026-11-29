@@ -100,8 +100,8 @@ test('pickRow sends nothing while a question is still waiting for Claude', () =>
   assert.strictEqual(A.pickRow(items, 1), null);
 });
 
-test('index.html has the big Ask Claude setting and button', () => {
+test('index.html has the big Ask Claude button, turned on from the Appearance panel, not graph settings', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /<input type="checkbox" data-s="askButton">/);
   assert.match(html, /id="btn-ask-big"/);
+  assert.doesNotMatch(html, /data-s="askButton"/);
 });
