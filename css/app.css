@@ -478,8 +478,7 @@ body.keypad-open .kp-toggle { visibility: hidden; }
 .bp textarea { border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 3px; padding: 7px 8px; font: 300 15px Arial, sans-serif; outline: none; resize: vertical; }
 .bp textarea:focus { border-color: var(--blue); }
 /* Learn sits just left of Done; whichever shows first takes the free space */
-.topbar-learn { margin-right: -4px; } /* with the bar's 14px gap, 10px apart */
-.topbar-learn:not(.hidden) + .topbar-done { margin-left: 0; }
+.topbar-learn:not(.hidden) + .topbar-done { margin-left: -16px; } /* Learn keeps its 12px right margin; with the bar's 14px gap, 10px apart */
 .learn-dialog { width: 600px; text-align: left; }
 .ld-kicker { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #3d5a80; }
 .ld-title { margin: 6px 0 12px; font: 400 24px Arial, sans-serif; }

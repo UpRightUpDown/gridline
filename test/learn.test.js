@@ -78,6 +78,25 @@ test('kinematics: the revolutions count matches the average angular speed', () =
 test('fmt rounds to three significant figures', () => {
   assert.strictEqual(L.fmt(3.14159), '3.14');
   assert.strictEqual(L.fmt(0.012345), '0.0123');
-  assert.strictEqual(L.fmt(1234.5), '1230');
   assert.strictEqual(L.fmt(20), '20.0');
+});
+
+// the last worked step's arithmetic, done with the numbers it shows, gives the answer it shows
+test('worked steps show exact in-between numbers, so their arithmetic gives the answer', () => {
+  for (const kind of ['torque', 'turntable']) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = byKind(kind, seed);
+      const last = p.steps[p.steps.length - 1];
+      const before = last.slice(0, last.indexOf('≈'));
+      const expr = before.slice(before.lastIndexOf('=') + 1).replace(/·/g, '*');
+      const shown = Number(eval(expr));
+      assert.strictEqual(L.fmt(shown), L.fmt(p.value), kind + ': ' + last);
+    }
+  }
+});
+
+test('next never repeats the problem it was given', () => {
+  const rand = seeded(11);
+  let p = L.problem(rand);
+  for (let i = 0; i < 300; i++) { const q = L.next(p, rand); assert.notStrictEqual(q.text, p.text); p = q; }
 });

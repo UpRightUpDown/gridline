@@ -8,11 +8,10 @@
   const SHAPES = { 'solid sphere': ['2/5', 0.4], 'solid cylinder': ['1/2', 0.5], 'thin hoop': ['1', 1] };
   const KINDS = ['rolling', 'pulley', 'torque', 'turntable', 'rod', 'kinematics'];
 
-  // three significant figures, without switching to exponent form
-  function fmt(x) {
-    if (Math.abs(x) >= 1000) { const p = 10 ** (Math.floor(Math.log10(Math.abs(x))) - 2); return String(Math.round(x / p) * p); }
-    return x.toPrecision(3);
-  }
+  // three significant figures; every answer here is under 1000, so no exponent form
+  const fmt = x => x.toPrecision(3);
+  // an in-between value in full, so the shown arithmetic gives the shown answer
+  const exact = x => String(+x.toFixed(6));
 
   const MAKERS = {
     rolling(pick) {
@@ -48,29 +47,29 @@
     },
     torque(pick) {
       const tau = pick([0.5, 1.2, 2, 3]), M = pick([2, 4, 5, 8]), R = pick([0.2, 0.3, 0.4, 0.5]), t = pick([2, 3, 4, 5]);
-      const I = 0.5 * M * R * R, w = tau / I * t;
+      const I = +(0.5 * M * R * R).toFixed(6), w = tau * t / I;
       return {
         given: { tau, M, R, t }, value: w, answer: 'ω ≈ ' + fmt(w) + ' rad/s',
         title: 'Spinning up a disk',
         text: 'A constant torque of ' + tau + ' N·m acts on a uniform solid disk of mass ' + M + ' kg and radius ' + R + ' m, which starts from rest and turns about its central axis. What is its angular speed after ' + t + ' s?',
         steps: [
-          'I = ½MR² = ½ · ' + M + ' · ' + R + '² = ' + fmt(I) + ' kg·m².',
-          'α = τ / I = ' + tau + ' / ' + fmt(I) + ' ≈ ' + fmt(tau / I) + ' rad/s².',
-          'Starting from rest, ω = αt ≈ ' + fmt(tau / I) + ' · ' + t + ' ≈ ' + fmt(w) + ' rad/s.'
+          'I = ½MR² = ½ · ' + M + ' · ' + R + '² = ' + exact(I) + ' kg·m².',
+          'α = τ / I = ' + tau + ' / ' + exact(I) + ' ≈ ' + fmt(tau / I) + ' rad/s².',
+          'Starting from rest, ω = αt = τt / I = ' + tau + ' · ' + t + ' / ' + exact(I) + ' ≈ ' + fmt(w) + ' rad/s.'
         ]
       };
     },
     turntable(pick) {
       const I = pick([0.5, 0.8, 1.2, 2]), w = pick([2, 3, 4, 5]), m = pick([0.2, 0.3, 0.5]), r = pick([0.3, 0.4, 0.6]);
-      const Iend = I + m * r * r, w2 = I * w / Iend;
+      const Iend = +(I + m * r * r).toFixed(6), w2 = I * w / Iend;
       return {
         given: { I, w, m, r }, value: w2, answer: 'ω ≈ ' + fmt(w2) + ' rad/s',
         title: 'Clay on a turntable',
         text: 'A turntable with moment of inertia ' + I + ' kg·m² spins freely at ' + w + ' rad/s. A ' + m + ' kg lump of clay is dropped straight down onto it and sticks ' + r + ' m from the axis. What is the new angular speed?',
         steps: [
           'No outside torque acts about the axis, so angular momentum is conserved: Iω = (I + mr²)ω′.',
-          'The clay adds mr² = ' + m + ' · ' + r + '² = ' + fmt(m * r * r) + ' kg·m², so the total is ' + fmt(Iend) + ' kg·m².',
-          'ω′ = ' + I + ' · ' + w + ' / ' + fmt(Iend) + ' ≈ ' + fmt(w2) + ' rad/s.'
+          'The clay adds mr² = ' + m + ' · ' + r + '² = ' + exact(m * r * r) + ' kg·m², so the total is ' + exact(Iend) + ' kg·m².',
+          'ω′ = ' + I + ' · ' + w + ' / ' + exact(Iend) + ' ≈ ' + fmt(w2) + ' rad/s.'
         ]
       };
     },
@@ -109,7 +108,14 @@
     return Object.assign({ kind }, MAKERS[kind](pick));
   }
 
-  const api = { problem, fmt, KINDS };
+  // a problem whose question differs from the one on screen
+  function next(prev, rand = Math.random) {
+    let p;
+    do p = problem(rand); while (prev && p.text === prev.text);
+    return p;
+  }
+
+  const api = { problem, next, fmt, KINDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   const btn = document.getElementById('btn-learn');
@@ -117,8 +123,9 @@
   const sol = dlg.querySelector('.ld-solution');
   const showBtn = dlg.querySelector('.ld-show');
 
+  let current = null;
   function fill() {
-    const p = problem();
+    const p = current = next(current);
     dlg.querySelector('.ld-title').textContent = p.title;
     dlg.querySelector('.ld-text').textContent = p.text;
     sol.querySelector('ol').replaceChildren(...p.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
