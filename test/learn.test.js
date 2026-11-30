@@ -95,8 +95,10 @@ test('worked steps show exact in-between numbers, so their arithmetic gives the 
   }
 });
 
-test('next never repeats the problem it was given', () => {
-  const rand = seeded(11);
-  let p = L.problem(rand);
-  for (let i = 0; i < 300; i++) { const q = L.next(p, rand); assert.notStrictEqual(q.text, p.text); p = q; }
+test('next draws again when it would repeat the problem it was given', () => {
+  const p = L.problem(() => 0);
+  let n = 0;
+  const rand = () => (n++ < 3 ? 0 : 0.5); // the first draw is the same problem again
+  const q = L.next(p, rand);
+  assert.notStrictEqual(q.text, p.text);
 });
