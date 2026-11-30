@@ -477,6 +477,21 @@ body.keypad-open .kp-toggle { visibility: hidden; }
 .dd-continue:active { background: #1e4f9e; }
 .bp textarea { border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 3px; padding: 7px 8px; font: 300 15px Arial, sans-serif; outline: none; resize: vertical; }
 .bp textarea:focus { border-color: var(--blue); }
+/* Learn sits just left of Done; whichever shows first takes the free space */
+.topbar-learn:not(.hidden) + .topbar-done { margin-left: -16px; } /* Learn keeps its 12px right margin; with the bar's 14px gap, 10px apart */
+.learn-dialog { width: 600px; text-align: left; }
+.ld-kicker { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #3d5a80; }
+.ld-title { margin: 6px 0 12px; font: 400 24px Arial, sans-serif; }
+.ld-text { font-size: 16px; line-height: 1.5; }
+.ld-solution { margin-top: 18px; padding: 14px 18px; border-radius: 4px; background: #f3f6fb; font-size: 15px; line-height: 1.5; }
+.ld-solution ol { margin: 0; padding-left: 20px; }
+.ld-solution li + li { margin-top: 6px; }
+.ld-answer { margin-top: 10px !important; font-weight: 700; font-size: 17px; }
+.ld-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.ld-btns .dd-continue { margin-top: 0; }
+.ld-new { border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 3px; padding: 12px 20px; background: #fff; color: var(--text); font: 400 16px Arial, sans-serif; }
+.ld-new:hover { background: #eee; }
+.ld-new:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @media (max-width: 500px) {
   .done-dialog { padding: 32px 20px 24px; }
   .dd-lead { font-size: 18px; }
