@@ -22,6 +22,7 @@
       <img class="topbar-center hidden" alt="">
       <span class="topbar-center-text hidden"></span>
     </div>
+    <button class="topbar-done topbar-learn" id="btn-learn">Learn</button>
     <button class="topbar-done" id="btn-done">Done</button>
   </header>
 
@@ -33,6 +34,21 @@
     <img class="dd-logo" alt="">
     <div class="dd-message"></div>
     <button class="dd-continue">Continue Session</button>
+  </dialog>
+
+  <dialog class="done-dialog learn-dialog" id="learn-dialog" aria-labelledby="ld-title">
+    <button class="dd-x" aria-label="Close">×</button>
+    <p class="ld-kicker">AP Physics C · Rotation</p>
+    <h2 class="ld-title" id="ld-title"></h2>
+    <p class="ld-text"></p>
+    <div class="ld-solution" hidden>
+      <ol></ol>
+      <p class="ld-answer"></p>
+    </div>
+    <div class="ld-btns">
+      <button class="ld-new">New problem</button>
+      <button class="dd-continue ld-show">Show answer</button>
+    </div>
   </dialog>
 
   <main class="app">
@@ -196,5 +212,6 @@
   <script src="js/app.js"></script>
   <script src="js/branding.js"></script>
   <script src="js/done.js"></script>
+  <script src="js/learn.js"></script>
 </body>
 </html>

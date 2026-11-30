@@ -19,6 +19,7 @@
     subtitle: '',
     powered: 'gridline',
     showDone: true,
+    showLearn: true,
     showAskButton: false,
     doneMessage: 'If you’re done, show this screen to your teacher. Press “Continue Session” to return to the calculator.'
   };
@@ -91,6 +92,7 @@
     b.doneMessage = String(b.doneMessage == null ? '' : b.doneMessage).slice(0, 500);
     b.showLogo = b.showLogo !== false;
     b.showDone = b.showDone !== false;
+    b.showLearn = b.showLearn !== false;
     b.showAskButton = b.showAskButton === true;
     return b;
   }
@@ -127,6 +129,7 @@
     $('.powered-name').textContent = brand.powered;
     $('.powered').classList.toggle('hidden', !brand.powered);
     $('#btn-done').classList.toggle('hidden', !brand.showDone);
+    $('#btn-learn').classList.toggle('hidden', !brand.showLearn);
     $('#btn-ask-big').classList.toggle('hidden', !brand.showAskButton);
     document.title = [brand.name, brand.title].filter(Boolean).join(' ') || 'Graphing Calculator';
     const icon = document.querySelector('link[rel="icon"]');
@@ -202,11 +205,11 @@
     lbl.append(cb, ' Show a big Ask Claude button at the bottom right of the graph');
     return lbl;
   }
-  function showDoneInput() {
+  function checkInput(key, label) {
     const lbl = document.createElement('span'); lbl.className = 'check';
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = brand.showDone;
-    cb.addEventListener('change', () => { brand.showDone = cb.checked; apply(); save(); });
-    lbl.append(cb, ' Show the Done button at the top right');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = brand[key];
+    cb.addEventListener('change', () => { brand[key] = cb.checked; apply(); save(); });
+    lbl.append(cb, ' ' + label);
     return lbl;
   }
   function colorInput(key) {
@@ -491,7 +494,8 @@
       field('Header text', textInput('title', 'e.g. Graphing Calculator')),
       field('Second header text', textInput('subtitle', 'Optional'), 'Shown after another divider. Leave blank to hide it.'),
       field('Powered by', textInput('powered', 'Name under "powered by"'), 'Leave blank to hide the "powered by" line.'),
-      field('Done button', showDoneInput()),
+      field('Done button', checkInput('showDone', 'Show the Done button at the top right')),
+      field('Learn button', checkInput('showLearn', 'Show the Learn button, which gives AP Physics C rotation practice problems')),
       field('Ask Claude button', showAskButtonInput(), 'Sends the selected row to Claude, the same as Shift+Enter.'),
       field('Done popup message', doneInput(), 'Shown when someone clicks Done at the top right. Leave a blank line to start a new paragraph.'),
       refsField()
