@@ -83,12 +83,12 @@ test('fmt rounds to three significant figures', () => {
 
 // the last worked step's arithmetic, done with the numbers it shows, gives the answer it shows
 test('worked steps show exact in-between numbers, so their arithmetic gives the answer', () => {
-  for (const kind of ['torque', 'turntable']) {
+  for (const kind of ['torque', 'turntable', 'kinematics']) {
     for (let seed = 1; seed <= 40; seed++) {
       const p = byKind(kind, seed);
       const last = p.steps[p.steps.length - 1];
       const before = last.slice(0, last.indexOf('≈'));
-      const expr = before.slice(before.lastIndexOf('=') + 1).replace(/·/g, '*');
+      const expr = before.slice(before.lastIndexOf('=') + 1).replace(/·/g, '*').replace(/2π/g, '(2 * Math.PI)');
       const shown = Number(eval(expr));
       assert.strictEqual(L.fmt(shown), L.fmt(p.value), kind + ': ' + last);
     }

@@ -95,8 +95,8 @@
         title: 'Speeding-up wheel',
         text: 'A wheel spinning at ' + w0 + ' rad/s speeds up with a constant angular acceleration of ' + alpha + ' rad/s² for ' + t + ' s. How many revolutions does it make in that time?',
         steps: [
-          'θ = ω₀t + ½αt² = ' + w0 + ' · ' + t + ' + ½ · ' + alpha + ' · ' + t + '² = ' + fmt(theta) + ' rad.',
-          'One revolution is 2π rad, so θ / 2π ≈ ' + fmt(revs) + ' revolutions.'
+          'θ = ω₀t + ½αt² = ' + w0 + ' · ' + t + ' + ½ · ' + alpha + ' · ' + t + '² = ' + exact(theta) + ' rad.',
+          'One revolution is 2π rad, so θ / 2π = ' + exact(theta) + ' / 2π ≈ ' + fmt(revs) + ' revolutions.'
         ]
       };
     }
