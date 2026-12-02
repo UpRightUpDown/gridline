@@ -12,8 +12,8 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type'
 };
 const MAX_BYTES = 4 * 1024 * 1024; // two 1 MB images, base64-encoded, plus text
-// All reference files together, in bytes. Every question loads and re-sends them all, so this
-// stays small enough for several questions at once in a worker's 128 MB of memory.
+// All reference files together, in bytes. Every question loads and re-sends them all, about
+// 60 MB of memory each at this size, so two questions at once fit in a worker's 128 MB.
 const MAX_REFERENCES = 15 * 1000 * 1000;
 const PREFIX = 'ref:'; // one KV key per file, so uploads never rewrite each other
 const PRESET = 'preset:'; // one KV key per preset, for the same reason
