@@ -16,7 +16,7 @@ const MAX_QUESTION = 5000;
 const MAX_CONTEXT = 200000; // room for the calculator's rows, tables included, as they arrive in the JSON body
 const MAX_SKETCH = 30000; // characters of hand-drawn strokes in the request body
 const DEADLINE_MS = 150000;
-const MAX_REFERENCES = 5 * 1000 * 1000; // bytes of reference files, as worker/index.js caps them
+const MAX_REFERENCES = 15 * 1000 * 1000; // bytes of reference files, as worker/index.js caps them
 
 const SCHEMA = {
   type: 'object',
@@ -50,7 +50,7 @@ export async function loadReferences(env) {
       keys.push(...page.keys.filter(k => k.metadata));
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor);
-    // the settings worker caps uploads at 5 MB, but overlapping uploads can pass it together,
+    // the settings worker caps uploads at 15 MB, but overlapping uploads can pass it together,
     // so stop here too: every question holds all of these in memory
     let total = 0;
     const wanted = keys.filter(k => {

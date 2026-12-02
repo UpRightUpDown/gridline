@@ -40,3 +40,10 @@ test('add passes on the reason the worker gives for turning a file away', async 
   await assert.rejects(R.add({ name: 'x.pdf', kind: 'pdf', mediaType: 'application/pdf', data: 'x' }, fakeFetch(413, 'The reference material is full (5 MB in all). Remove a file first.')), /full/);
   await assert.rejects(R.list(async () => { throw new TypeError('Failed to fetch'); }), /could not reach/i);
 });
+
+test('readFile takes a PDF up to 11 MB and turns a larger one away', async () => {
+  const pdf = size => ({ name: 'notes.pdf', type: 'application/pdf', size });
+  await assert.rejects(R.readFile(pdf(11.3 * 1000 * 1000)), /over 11 MB.*15 MB/);
+  // passes the size check, then fails only because Node has no FileReader
+  await assert.rejects(R.readFile(pdf(10 * 1000 * 1000)), e => !/over/.test(e.message));
+});

@@ -298,7 +298,7 @@
 
   // A div, not field()'s <label>: a click on a label's text would press its first button, Remove.
   function refsField() {
-    const row = field('Reference material for Ask Claude', refsBox(), 'PDFs, text files or images showing the methods you teach. Claude uses them to choose how to solve a problem but never mentions them. Shared by every device; up to 5 MB in all.');
+    const row = field('Reference material for Ask Claude', refsBox(), 'PDFs, text files or images showing the methods you teach. Claude uses them to choose how to solve a problem but never mentions them. Shared by every device; up to 15 MB in all.');
     const div = document.createElement('div');
     div.className = row.className;
     div.append(...row.childNodes);

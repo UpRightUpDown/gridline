@@ -64,18 +64,20 @@ test('worker rejects bad reference files', async () => {
   assert.deepStrictEqual(await names(worker, env), []);
 });
 
-test('worker caps all reference files together at 5 MB, counted in bytes', async () => {
+test('worker caps all reference files together at 15 MB, counted in bytes', async () => {
   const worker = await load();
   const env = { SETTINGS: fakeKV() };
-  const three = 'x'.repeat(3 * 1000 * 1000);
-  assert.strictEqual((await post(worker, env, { name: 'a.pdf', kind: 'pdf', mediaType: 'application/pdf', data: three })).status, 201);
-  let res = await post(worker, env, { name: 'b.pdf', kind: 'pdf', mediaType: 'application/pdf', data: three });
+  const six = 'x'.repeat(6 * 1000 * 1000);
+  // two files that the old 5 MB cap turned away
+  assert.strictEqual((await post(worker, env, { name: 'a.pdf', kind: 'pdf', mediaType: 'application/pdf', data: six })).status, 201);
+  assert.strictEqual((await post(worker, env, { name: 'b.pdf', kind: 'pdf', mediaType: 'application/pdf', data: six })).status, 201);
+  let res = await post(worker, env, { name: 'c.pdf', kind: 'pdf', mediaType: 'application/pdf', data: six });
   assert.strictEqual(res.status, 413);
-  assert.match(await res.text(), /full/i);
-  // 1 million characters, but 3 million bytes in UTF-8
-  res = await post(worker, env, { name: 'c.txt', kind: 'text', mediaType: 'text/plain', data: '中'.repeat(1000 * 1000) });
+  assert.match(await res.text(), /full \(15 MB in all\)/i);
+  // 1.2 million characters fit in the 3 MB left, but 3.6 million bytes in UTF-8 do not
+  res = await post(worker, env, { name: 'd.txt', kind: 'text', mediaType: 'text/plain', data: '中'.repeat(1.2 * 1000 * 1000) });
   assert.strictEqual(res.status, 413);
-  assert.deepStrictEqual(await names(worker, env), ['a.pdf']);
+  assert.deepStrictEqual(await names(worker, env), ['a.pdf', 'b.pdf']);
 });
 
 test('a store that fails leaves the saved files alone and says so', async () => {

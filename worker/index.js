@@ -14,7 +14,7 @@ const CORS = {
 const MAX_BYTES = 4 * 1024 * 1024; // two 1 MB images, base64-encoded, plus text
 // All reference files together, in bytes. Every question loads and re-sends them all, so this
 // stays small enough for several questions at once in a worker's 128 MB of memory.
-const MAX_REFERENCES = 5 * 1000 * 1000;
+const MAX_REFERENCES = 15 * 1000 * 1000;
 const PREFIX = 'ref:'; // one KV key per file, so uploads never rewrite each other
 const PRESET = 'preset:'; // one KV key per preset, for the same reason
 const KINDS = {
@@ -83,14 +83,14 @@ async function references(request, env, id) {
   }
   if (request.method === 'POST' && !id) {
     const text = await request.text();
-    if (text.length > MAX_REFERENCES * 2) return reply('That file is too large. The reference files can add up to 5 MB.', 413);
+    if (text.length > MAX_REFERENCES * 2) return reply('That file is too large. The reference files can add up to 15 MB.', 413);
     let f;
     try { f = JSON.parse(text); } catch (e) { return reply('Not JSON', 400); }
     if (!f || !KINDS[f.kind] || !KINDS[f.kind].test(f.mediaType) || typeof f.data !== 'string' || !f.data.trim()
       || typeof f.name !== 'string' || !f.name.trim()) return reply('Expected a PDF, text file or image', 400);
     const size = new TextEncoder().encode(f.data).length;
     const used = (await listKeys(env)).reduce((n, r) => n + r.size, 0);
-    if (used + size > MAX_REFERENCES) return reply('The reference material is full (5 MB in all). Remove a file or choose a smaller one.', 413);
+    if (used + size > MAX_REFERENCES) return reply('The reference material is full (15 MB in all). Remove a file or choose a smaller one.', 413);
     // KV metadata holds 1024 bytes, so the name is cut to 100 characters
     const meta = { name: f.name.trim().slice(0, 100), kind: f.kind, mediaType: f.mediaType, size };
     const newId = newKeyId();

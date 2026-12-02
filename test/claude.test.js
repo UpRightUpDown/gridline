@@ -141,15 +141,14 @@ test('with no reference files, the request is what it was before', async () => {
   assert.strictEqual(typeof client.calls[0].messages[0].content, 'string');
 });
 
-test('Ask Claude loads no more than 5 MB of files, whatever the store holds', async () => {
+test('Ask Claude loads no more than 15 MB of files, whatever the store holds', async () => {
   const { loadReferences } = await load();
   const kv = fakeKV();
-  const three = 'x'.repeat(3 * 1000 * 1000);
-  // as if two uploads overlapped and both passed the cap
-  await kv.put('ref:a', three, { metadata: { name: 'a.pdf', kind: 'pdf', mediaType: 'application/pdf', size: three.length } });
-  await kv.put('ref:b', three, { metadata: { name: 'b.pdf', kind: 'pdf', mediaType: 'application/pdf', size: three.length } });
-  await kv.put('ref:c', 'small', { metadata: { name: 'c.txt', kind: 'text', mediaType: 'text/plain', size: 5 } });
-  assert.deepStrictEqual((await loadReferences({ SETTINGS: kv })).map(r => r.name), ['a.pdf', 'c.txt']);
+  const six = 'x'.repeat(6 * 1000 * 1000);
+  // as if three uploads overlapped and all passed the cap
+  for (const n of ['a', 'b', 'c']) await kv.put('ref:' + n, six, { metadata: { name: n + '.pdf', kind: 'pdf', mediaType: 'application/pdf', size: six.length } });
+  await kv.put('ref:d', 'small', { metadata: { name: 'd.txt', kind: 'text', mediaType: 'text/plain', size: 5 } });
+  assert.deepStrictEqual((await loadReferences({ SETTINGS: kv })).map(r => r.name), ['a.pdf', 'b.pdf', 'd.txt']);
 });
 
 test('ask points at the reference files when the API turns the request away', async () => {
